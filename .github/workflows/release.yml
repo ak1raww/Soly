@@ -1,53 +1,53 @@
 name: Release
 
 on:
-  push:
-    tags:
-      - v*
-  workflow_dispatch:
+    push:
+        tags:
+            - v*
+    workflow_dispatch:
 
 permissions:
-  contents: write
+    contents: write
 
 jobs:
-  release-linux:
-    runs-on: ubuntu-latest
+    release-linux:
+        runs-on: ubuntu-latest
 
-    steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+        steps:
+            - uses: actions/checkout@v4
+            - uses: oven-sh/setup-bun@v2
 
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libglib2.0-dev libarchive-tools rpm
+            - name: Install system dependencies
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y libglib2.0-dev libarchive-tools rpm
 
-      - name: Install dependencies
-        run: bun install
+            - name: Install dependencies
+              run: bun install
 
-      - name: Build
-        run: bun run build
+            - name: Build
+              run: bun run build
 
-      - name: Run Electron Builder
-        run: bun run electron-builder --linux --publish always
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            - name: Run Electron Builder
+              run: bun run electron-builder --linux --publish always
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  release-windows:
-    runs-on: windows-latest
+    release-windows:
+        runs-on: windows-latest
 
-    steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+        steps:
+            - uses: actions/checkout@v4
+            - uses: oven-sh/setup-bun@v2
 
-      - name: Install dependencies
-        run: bun install
+            - name: Install dependencies
+              run: bun install
 
-      - name: Build
-        run: bun run build
+            - name: Build
+              run: bun run build
 
-      - name: Run Electron Builder
-        run: bun run electron-builder --win --x64 --arm64 --publish always
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CSC_IDENTITY_AUTO_DISCOVERY: false
+            - name: Run Electron Builder
+              run: bun run electron-builder --win --x64 --arm64 --publish always
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  CSC_IDENTITY_AUTO_DISCOVERY: false
