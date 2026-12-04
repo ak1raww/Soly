@@ -5,8 +5,8 @@
  */
 
 import { Button, Heading, Paragraph, TextButton } from "@equicord/types/components";
-import { Margins, openModal, useForceUpdater } from "@equicord/types/utils";
-import { Modal, Toasts } from "@equicord/types/webpack/common";
+import { Margins, promptToRestart, useForceUpdater } from "@equicord/types/utils";
+import { Modal, openModal, showToast } from "@equicord/types/webpack/common";
 import { Settings } from "shared/settings";
 
 import { cl, SettingsComponent } from "./Settings";
@@ -20,7 +20,7 @@ function openDeveloperOptionsModal(settings: Settings) {
         <Modal {...props} size="md" title="Soly Developer Options">
             <div style={{ padding: "1em 0" }}>
                 <Heading tag="h5">Solarcord Location</Heading>
-                <SolarcordLocationPicker settings={settings} />
+                <EquicordLocationPicker settings={settings} />
 
                 <Heading tag="h5" className={Margins.top16}>
                     Debugging
@@ -36,15 +36,15 @@ function openDeveloperOptionsModal(settings: Settings) {
     ));
 }
 
-const SolarcordLocationPicker: SettingsComponent = ({ settings }) => {
+const EquicordLocationPicker: SettingsComponent = () => {
     const forceUpdate = useForceUpdater();
-    const usingCustomSolarcordDir = VesktopNative.fileManager.isUsingCustomVencordDir();
+    const usingCustomEquicordDir = VesktopNative.fileManager.isUsingCustomVencordDir();
 
     return (
         <>
             <Paragraph>
                 Solarcord files are loaded from{" "}
-                {usingCustomSolarcordDir ? (
+                {usingCustomEquicordDir ? (
                     <TextButton
                         variant="link"
                         onClick={e => {
@@ -67,18 +67,12 @@ const SolarcordLocationPicker: SettingsComponent = ({ settings }) => {
                             case "cancelled":
                                 break;
                             case "ok":
-                                Toasts.show({
-                                    message: "Solarcord install changed. Fully restart Soly to apply.",
-                                    id: Toasts.genId(),
-                                    type: Toasts.Type.SUCCESS
-                                });
+                                promptToRestart("relaunch");
                                 break;
                             case "invalid":
-                                Toasts.show({
-                                    message:
-                                        "You did not choose a valid Solarcord install. Make sure you're selecting the dist dir!",
-                                    id: Toasts.genId(),
-                                    type: Toasts.Type.FAILURE
+                                showToast({
+                                    text: "You did not choose a valid Solarcord install. Make sure you're selecting the dist dir!",
+                                    variant: "critical"
                                 });
                                 break;
                         }
